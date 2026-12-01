@@ -27,6 +27,17 @@ services:
     networks:
       - net
 
+  client2:
+    build: .
+    command: ./client
+    environment:
+      DNS_SERVER_IP: "172.28.0.12"
+    depends_on:
+      - server
+      - dns
+    networks:
+      - net
+
 networks:
   net:
     driver: bridge

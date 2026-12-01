@@ -32,7 +32,7 @@ int main(void) {
         return 1;
     }
     int port = 3000;
-    for(int i=0; i<2; i++){
+    for(int i=0; i<3; i++){
         int client_socket = connect_to_server(server_ip, port); // this returns the socket
         // build the http request
         HttpRequest request = {0};
