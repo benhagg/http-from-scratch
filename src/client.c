@@ -11,16 +11,7 @@
 
 int main(void) {
     const char *dns_server_ip = getenv("DNS_SERVER_IP");
-    // try 10x at 1HZ to get the server ip addr from dns.
     int attempt;
-    for (attempt = 0; attempt < 10; attempt++) {
-        if (dns_register(dns_server_ip, "client") == 0) break;
-        if (attempt < 9) sleep(1);
-    }
-    if (attempt == 10) {
-        perror("DNS registration timed out\n");
-        return 1;
-    }
     char server_ip[MAX_IP_STR];
     for (attempt = 0; attempt < 10; attempt++) {
         if (dns_resolve(dns_server_ip, "server", server_ip, sizeof server_ip) == 0)

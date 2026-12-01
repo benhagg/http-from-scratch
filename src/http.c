@@ -43,7 +43,7 @@ int request_serialize(char buffer[], size_t buffer_size, const HttpRequest *req)
     if (message_length < 0 || (size_t)message_length >= buffer_size) {
         return -1;
     }
-    return 1;
+    return 0;
 }
 
 int request_deserialize(char *buffer, HttpRequest *request){
@@ -99,7 +99,7 @@ int request_deserialize(char *buffer, HttpRequest *request){
         return -1;
     }
     request->body[content_length] = '\0';
-    return 1;
+    return 0;
 }
 
 int response_serialize(char buffer[], size_t buffer_size, const HttpResponse *res){
@@ -136,7 +136,7 @@ int response_serialize(char buffer[], size_t buffer_size, const HttpResponse *re
     if (message_length < 0 || (size_t)message_length >= buffer_size) {
         return -1;
     }
-    return 1;
+    return 0;
 }
 
 int response_deserialize(char *buffer, HttpResponse *res){
@@ -195,5 +195,5 @@ int response_deserialize(char *buffer, HttpResponse *res){
         return -1;
     }
     res->body[content_length] = '\0';
-    return 1;
+    return 0;
 }
