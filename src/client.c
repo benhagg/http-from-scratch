@@ -23,8 +23,9 @@ int main(void) {
         return 1;
     }
     int port = 3000;
+    // move socket connection outside loop. we are going to reuse one socket for multiple request.
+    int client_socket = connect_to_server(server_ip, port);
     for(int i=0; i<3; i++){
-        int client_socket = connect_to_server(server_ip, port); // this returns the socket
         // build the http request
         HttpRequest request = {0};
         request.method = "GET";
@@ -35,21 +36,24 @@ int main(void) {
         request.host = host;
         request.content_type="text/plain";
         request.body = "test";
+                // close the connection after the third request.
+        request.connection = i == 2 ? "close" : "keep-alive";
 
         // init the buffer. serialize will fill this buffer.
         char buffer[PROTOCOL_MAX_MESSAGE_SIZE + 1];
         if ((request_serialize(buffer, sizeof(buffer), &request)) < 0){
+            close(client_socket);
             return -1;
         }
 
         // send the http request to server via the socket.
         socket_send_all(client_socket, buffer);
-        shutdown(client_socket, SHUT_WR);
         char response_buffer[1024];
-        ssize_t response_size;
-        while ((response_size = recv(client_socket, response_buffer,
-                                     sizeof(response_buffer) - 1, 0)) > 0) {
-            response_buffer[response_size] = '\0';
+        // recieve the http message from the server. use content length so we can reuse the socket. Previously we just closed the socket when the TCP FIN was sent. handle errors.
+        if (socket_receive_http_message(client_socket, response_buffer, sizeof(response_buffer)) <= 0) {
+            fprintf(stderr, "Failed to read HTTP response\n");
+            close(client_socket);
+            return -1;
         }
         HttpResponse res = {0};
         if (response_deserialize(response_buffer, &res) < 0) {
@@ -58,8 +62,8 @@ int main(void) {
             return -1;
         }
         printf("%s %s%s\t %d %s\n", request.method, "server", request.path, res.status_code, res.reason_phrase);
-        close(client_socket);
-        sleep(1);
     }
+    // close socket after the loop.
+    close(client_socket);
     return 0;
 }

@@ -16,7 +16,7 @@ services:
     networks:
       - net
 
-  client:
+  client1:
     build: .
     command: ./client
     environment:

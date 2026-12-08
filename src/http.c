@@ -21,6 +21,9 @@ int request_serialize(char buffer[], size_t buffer_size, const HttpRequest *req)
     const char *content_type = req->content_type != NULL
         ? req->content_type
         : "text/plain";
+    const char *connection = req->connection != NULL
+        ? req->connection
+        : "keep-alive";
     size_t body_length = strlen(body);
 
     int message_length = snprintf(
@@ -30,7 +33,7 @@ int request_serialize(char buffer[], size_t buffer_size, const HttpRequest *req)
         "Host: %s\r\n"
         "Content-Type: %s\r\n"
         "Content-Length: %zu\r\n"
-        "Connection: close\r\n"
+        "Connection: %s\r\n"
         "\r\n"
         "%s",
         req->method,
@@ -38,6 +41,7 @@ int request_serialize(char buffer[], size_t buffer_size, const HttpRequest *req)
         req->host,
         content_type,
         body_length,
+        connection,
         body);
 
     if (message_length < 0 || (size_t)message_length >= buffer_size) {

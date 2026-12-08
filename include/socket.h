@@ -16,4 +16,7 @@ int socket_send_all(int socket_fd, const char *message);
 // Reads available bytes. Returns the byte count, 0 on peer close, or -1 on error.
 ssize_t socket_receive_bytes(int socket_fd, void *buffer, size_t capacity);
 
+// Reads one HTTP message using its Content-Length header. Returns its byte count.
+ssize_t socket_receive_http_message(int socket_fd, char *buffer, size_t capacity);
+
 #endif

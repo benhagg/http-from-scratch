@@ -29,6 +29,38 @@ ssize_t socket_receive_bytes(int socket_fd, void *buffer, size_t capacity){
     return recv(socket_fd, buffer, capacity, 0);
 }
 
+ssize_t socket_receive_http_message(int socket_fd, char *buffer, size_t capacity){
+    size_t total = 0;
+    char *headers_end = NULL;
+
+    // Read the header one byte at a time so we don't consume bytes from the next message.
+    while (total < capacity - 1 && headers_end == NULL) {
+        if (recv(socket_fd, buffer + total, 1, 0) != 1)
+            return total == 0 ? 0 : -1;
+        total++;
+        buffer[total] = '\0';
+        headers_end = strstr(buffer, "\r\n\r\n");
+    }
+    if (headers_end == NULL) return -1;
+
+    size_t header_length = (size_t)(headers_end - buffer) + 4;
+    size_t body_length = 0;
+    char *length_header = strstr(buffer, "Content-Length: ");
+    if (length_header != NULL)
+        body_length = strtoul(length_header + 16, NULL, 10);
+    if (body_length > capacity - header_length - 1) return -1;
+
+    size_t message_length = header_length + body_length;
+    while (total < message_length) {
+        ssize_t received = recv(socket_fd, buffer + total, message_length - total, 0);
+        if (received <= 0) return -1;
+        total += (size_t)received;
+    }
+    buffer[total] = '\0';
+    printf("[socket %d] received HTTP message\n", socket_fd);
+    return (ssize_t)total;
+}
+
 int create_server_socket(int port){
 
     // INIT SOCKET FILE DESCRIPTOR
